@@ -1,0 +1,1250 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,xcolor,placeins}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17,every axis/.append style={width=0.74\textwidth,height=0.44\textwidth,
+  label style={font=\small},tick label style={font=\footnotesize},legend style={font=\footnotesize,draw=none,fill=none},
+  no markers,every axis plot/.append style={line width=0.9pt},cycle list name=color list}}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Exact complexity of free-fermion evolution},pdfauthor={Yitzchak Shmalo}}
+\usepackage[capitalise]{cleveref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dist}[1]{\lVert #1\rVert_{2\pi}}
+\newcommand{\Se}{SU_{\mathrm{ev}}}
+\newcommand{\dph}{d_{\mathrm{ph}}}
+\pagestyle{plain}
+\setlength{\emergencystretch}{1.5em}
+
+\title[Exact complexity of free-fermion evolution]{\LARGE\bfseries Exact complexity of free-fermion evolution}
+\author{Yitzchak Shmalo}
+\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer
+Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in
+research partnership with Axia (BRAG Research Partnership).}
+
+\usepackage{booktabs,longtable}
+\date{December 29, 2026}
+\begin{document}
+
+\begin{abstract}
+Nielsen measures the complexity of a unitary by its distance from the identity in a metric that makes
+many-body directions expensive. Can interacting directions give a shorter way to a Gaussian fermion
+unitary than the free ones? They never do if and only if every even product of $w$ Majorana operators
+costs at least $w/2$, when quadratic terms cost one. Then the distance, up to phase, is half
+the Euclidean length of the rotation angles, and the complexity of every quadratic evolution is known at
+all times. With bounded penalties the straight path stops being shortest after a time of order $1/n$.
+We also find all conjugate points of the straight path, and for two and three modes the
+exact time at which it stops being shortest. Preparing a
+Gaussian state is different: with polynomial penalties, interacting paths are exponentially shorter. The
+proof bounds the distance from below by correlation functions of one-body operators. The same bound gives
+exact distances for disjoint spin pairs and the exact short-time slope for interacting Hamiltonians. Products
+of one-site unitaries have none either if operators on $w$ sites cost at least $w$.
+\end{abstract}
+\subjclass[2020]{81P68, 81V74, 53C22}
+\keywords{circuit complexity, Nielsen geometry, free fermions, Gaussian unitaries, geodesics}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Nielsen and coauthors proposed to study the difficulty of implementing a unitary through the geometry
+of $SU(2^n)$ with a right-invariant metric in which directions that are cheap to apply are short and
+all others carry a penalty \cite{Nielsen06,NDGD,DowlingNielsen}. Susskind related the growth of this
+complexity to the growth of black hole interiors \cite{Susskind14}, and Brown and Susskind conjectured
+that for a chaotic system it grows linearly for a time exponential in $n$ \cite{BrownSusskind}. Proving a
+lower bound for one given Hamiltonian is hard, because a lower bound has to exclude every path.
+Lower bounds are known for typical unitaries through volume comparison \cite{Brown} and for random
+circuits through dimension counting \cite{Haferkamp}. Others come from quantities that a gate can change only
+by a bounded amount, such as entanglement \cite{Eisert}, influence \cite{Bu} or a Wasserstein distance
+\cite{Li}. For
+evolution operators, upper bounds come from minimisation over a lattice \cite{Craps}.
+
+Free fermions are the natural test. Their complexity has been computed inside the group of Gaussian
+unitaries \cite{HacklMyers,Khan}, as it was for Gaussian states of free scalar fields
+\cite{JeffersonMyers,Chapman}. That group has dimension $n(2n-1)$, the full unitary group has dimension
+of order $4^n$, and a geodesic of the small group need not be shortest in the large one. Balasubramanian,
+DeCross, Kar, Li and Parrikar \cite{BDKLP} located conjugate points along free evolution in the Sachdev--Ye--Kitaev
+family and bounded its complexity by a multiple of $\sqrt n$; under condition (a) below this order is
+attained, with a constant given by \Cref{cor:plateau}. In the metric
+without any penalty it is not: the straight path $e^{-iHt}$ of a quadratic $H$ is guaranteed to be shortest
+only for $t\le 2\pi/(\varepsilon_1+\dots+\varepsilon_n)$, a time of order $1/n$, and the distance never
+exceeds $\pi$.
+
+\subsection*{Results}
+We find the exact condition on the costs under which interacting directions never shorten the way to a
+Gaussian unitary. Let $\gamma_1,\dots,\gamma_{2n}$ be Majorana operators, and give a product of \phantomsection\label{a:w}$w$ of them
+($w$ even) the cost \phantomsection\label{a:q}$q(w)>0$, with $q(2)=1$. A unitary $U$ is \phantomsection\label{a:R}Gaussian if
+$U^\dagger\gamma_aU=\sum_bR_{ab}\gamma_b$ with $R\in SO(2n)$. Write \phantomsection\label{a:dph}$\dph(1,U)$ for the distance from the
+identity to the nearest $e^{i\alpha}U$, over paths of parity preserving unitaries.
+
+\begin{theorem}\label{thm:gauss}
+The following are equivalent.
+\begin{enumerate}
+\item[(a)] $q(w)\ge w/2$ for every even $w\le 2n$.
+\item[(b)] For every Gaussian unitary $U$ whose rotation $R$ has angles \phantomsection\label{a:theta}$\theta_1,\dots,\theta_n\in[0,\pi]$,
+\[
+ \dph(1,U)=\tfrac12\Big(\sum_{k=1}^n\theta_k^2\Big)^{1/2}.
+\]
+\end{enumerate}
+\end{theorem}
+
+The theorem is proved in \Cref{sec:proofs}. In words, interacting directions give no shortcut exactly when
+every string costs at least half its length. The simplest case is one mode, $n=1$: there is no string longer
+than a quadratic one, and the distance to the rotation by the angle $\theta$ is $\theta/2$. If some
+string is cheaper, that string is itself a Gaussian unitary reached faster than by any Gaussian path. From
+here on we assume (a). For a \phantomsection\label{a:eps}quadratic Hamiltonian $H$ with single-particle energies $\varepsilon_1\ge\dots\ge\varepsilon_n\ge0$ this determines
+the complexity \phantomsection\label{a:modx}at every time:
+\begin{equation}\label{eq:all}
+ \dph\big(1,e^{-iHt}\big)=\tfrac12\Big(\sum_{k=1}^n\dist{\varepsilon_kt}^2\Big)^{1/2},
+ \qquad \dist{x}=\operatorname{dist}(x,2\pi\mathbb Z).
+\end{equation}
+For $|t|\varepsilon_1<\pi$ the straight path is the only shortest path to $e^{-iHt}$ (\Cref{thm:free}).
+The complexity of a free system therefore grows linearly for a time of order one, not of order $1/n$, and
+afterwards is of order $\sqrt n$ on average over long times.
+
+The proof takes one line of geometry. Along any path the operators $U^\dagger\gamma_aU$ are unit vectors,
+and the sum of their squared speeds is at most eight times the squared speed of the path. So they cannot
+travel from where they start to where they end faster than on great circles (\Cref{lem:bound},
+\Cref{fig:sphere}). For Gaussian $U$ this bound is attained, so the question of \Cref{fig:group} has a negative
+answer. The same lemma with one-site Pauli operators
+gives exact distances for two-body Hamiltonians on disjoint pairs of spins (\Cref{thm:pairs}), and for
+general Hamiltonians a lower bound that matches the straight path to third order in $t$ with constants
+independent of $n$ (\Cref{thm:short}). With cost at least $w$ on operators touching $w$ sites, a product of
+one-site unitaries has no shortcut either, and for qubits this cost is also necessary (\Cref{thm:onesite},
+\Cref{cor:onesite}).
+
+For diagonal unitaries, Nielsen showed that a minimal geodesic, if unique, lies in the commuting family
+of Pauli geodesics \cite{Nielsen06}. For the diagonal unitaries covered here (Ising couplings on disjoint
+pairs) no uniqueness has to be assumed.
+
+\subsection*{Plan of the paper}
+The symbols are collected in the \hyperref[sec:notation]{table of notation} at the end, and the proofs that are longer than a few lines are in
+\Cref{sec:proofs}. \Cref{sec:setting} fixes the metric.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+section & what it establishes\\
+\midrule
+\Cref{sec:bound} & the lower bound from one-body operators\\
+\Cref{sec:free} & quadratic Hamiltonians: exact complexity, cut time, long-time average\\
+\Cref{sec:cheap} & what remains when long strings are cheaper than half their length\\
+\Cref{sec:states} & preparing a state, where interacting paths win by an exponential factor\\
+\Cref{sec:onesite} & one-site Hamiltonians and products of one-site unitaries\\
+\Cref{sec:pairs} & spins coupled in disjoint pairs\\
+\Cref{sec:short} & interacting Hamiltonians at short times\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.5]
+\draw (0,0) circle (1.2);
+\draw[dashed] (-1.2,0) arc (180:0:1.2 and 0.34);
+\draw (-1.2,0) arc (180:360:1.2 and 0.34);
+\coordinate (a) at (-0.72,0.72);
+\coordinate (b) at (0.88,0.55);
+\draw[very thick,blue] (a) .. controls (-0.2,1.12) and (0.45,1.05) .. (b);
+\draw[very thick,red,dashed] (a) .. controls (-0.9,-0.35) and (0.2,0.55) .. (-0.05,-0.15) .. controls (-0.2,-0.75) and (0.9,-0.3) .. (b);
+\fill (a) circle (0.04) node[left] {$o$};
+\fill (b) circle (0.04) node[right=11pt] {$U^\dagger oU$};
+\end{tikzpicture}
+\caption{A path $U_s$ moves the one-body operator $o$ on the unit sphere of Hermitian operators. Its
+trace (dashed) is at least as long as the great circle (solid). A Gaussian straight path moves every
+member of a suitable basis on great circles at once.}
+\label{fig:sphere}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth}]
+\draw[rounded corners] (-4.7,-1.9) rectangle (4.7,2.0);
+\node[anchor=north west] at (-4.5,1.95) {all parity preserving unitaries, dimension of order $4^n$};
+\draw[thick,fill=black!6] (-0.2,-0.2) ellipse (3.0 and 1.0);
+\node at (-0.2,-1.55) {Gaussian unitaries, dimension $n(2n-1)$};
+\fill (-2.1,-0.35) circle (0.07) node[below=2pt] {$1$};
+\fill (1.7,-0.35) circle (0.07) node[below=2pt] {$U$};
+\draw[thick,blue,->] (-2.1,-0.35) -- (1.6,-0.35);
+\draw[thick,red,dashed,->] (-2.1,-0.35) .. controls (-1.1,1.6) and (0.8,1.6) .. (1.67,-0.27);
+\end{tikzpicture}
+\caption{The question of \Cref{thm:gauss}: whether a path that leaves the Gaussian unitaries (dashed)
+can be shorter than every path inside them (solid). With cost at least half the string length it cannot.}
+\label{fig:group}
+\end{figure}
+
+\section{Setting}\label{sec:setting}
+
+Let \phantomsection\label{a:N}$N=2^n$. Hermitian $N\times N$ matrices carry the inner product \phantomsection\label{a:ip}$\ip AB=N^{-1}\operatorname{tr}(AB)$
+and the norm $\norm A$. A \phantomsection\label{a:pauli}Pauli string is a tensor product of the matrices $1,X,Y,Z$; we write $P_S$ for one that differs from $1$ exactly at the sites in $S$, and its weight is $|S|$. The \phantomsection\label{a:maj}Majorana operators $\gamma_1,\dots,\gamma_{2n}$, written $\gamma_a$ for a general index, are Hermitian,
+square to $1$ and anticommute. A \phantomsection\label{a:string}Majorana string $\gamma_S$, $S\subset\{1,\dots,2n\}$, is the product of the
+$\gamma_a$ with $a\in S$, times a power of $i$ that makes it Hermitian. The traceless strings are
+orthonormal. A string is even if $|S|$ is even, and \phantomsection\label{a:se}$\Se$ is the group of elements of $SU(N)$ generated by
+the even strings, which is the group of parity preserving unitaries.
+
+A metric is given by costs $q>0$: for \phantomsection\label{a:K}$K=\sum k_S\gamma_S$ we set \phantomsection\label{a:g}$g(K,K)=\sum q(|S|)k_S^2$, and similarly
+for Pauli strings with $|S|$ replaced by the weight. A path \phantomsection\label{a:path}$U_s$ with velocity $K_s=i\dot U_sU_s^\dagger$
+has length $\int g(K_s,K_s)^{1/2}ds$, and \phantomsection\label{a:d}$d(1,U)$ is the infimum of the lengths of the paths from $1$ to
+$U$. The metric is right invariant. For Majorana strings every velocity is a combination of even strings, so the
+paths stay in $\Se$. Nielsen's penalty metric for spins has $q=1$ on weights one and two
+and \phantomsection\label{a:mu}$q=1+\mu$ on higher weights; it satisfies $q(w)\ge w/2$ as soon as $1+\mu\ge n/2$.
+
+\section{The one-body bound}\label{sec:bound}
+
+Let \phantomsection\label{a:V}$V$ be a real linear space of traceless Hermitian matrices with an orthonormal basis
+\phantomsection\label{a:basis}$o_1,\dots,o_m$, and suppose that for a constant \phantomsection\label{a:c}$c$ and every allowed velocity $K$
+\begin{equation}\label{eq:L}
+ \sum_{a=1}^m\norm{[K,o_a]}^2\le c^2\,g(K,K).
+\end{equation}
+The left side does not depend on the choice of the orthonormal basis. For a unitary $U$ let \phantomsection\label{a:AU}$A_U$ be the
+real symmetric matrix with entries
+$\frac12\big(\ip{o_a}{U^\dagger o_bU}+\ip{o_b}{U^\dagger o_aU}\big)$. Its norm is at most $1$.
+
+\begin{lemma}\label{lem:bound}
+$d(1,U)\ge c^{-1}\big(\operatorname{tr}\arccos^2A_U\big)^{1/2}$.
+\end{lemma}
+
+The proof is in \Cref{sec:proofs}.
+
+\begin{remark}\label{rem:basis}
+The eigenbasis is the best choice. The function $f(x)=\arccos^2x$ is convex on $[-1,1]$, since
+$f''(x)=2(1-x^2)^{-3/2}(\sin\theta-\theta\cos\theta)\ge0$ with $x=\cos\theta$. By Peierls' inequality
+$\sum_af(\ip{o_a}{A_Uo_a})\le\operatorname{tr}f(A_U)$ for every orthonormal basis.
+\end{remark}
+
+\begin{remark}
+The entries of $A_U$ are correlation functions at infinite temperature between a one-body operator and
+another one evolved by $U$. The bound needs $m^2$ numbers, with $m=2n$ or $3n$, whatever the size of $U$.
+\end{remark}
+
+The two cases used here are the following.
+
+\begin{lemma}\label{lem:speed}
+(a) For an even $K=\sum k_S\gamma_S$ we have $\sum_{a=1}^{2n}\norm{[K,\gamma_a]}^2=4\sum_S|S|k_S^2$. So
+\eqref{eq:L} holds with $c^2=8$ when $q(w)\ge w/2$.
+
+(b) For $K=\sum k_SP_S$ in Pauli strings, the one-site operators $X_i,Y_i,Z_i$ satisfy
+$\sum\norm{[K,o]}^2=8\sum_S|S|k_S^2$, where $|S|$ is the weight. So \eqref{eq:L} holds with $c^2=16$ when
+$q(w)\ge w/2$.
+\end{lemma}
+
+The proof is in \Cref{sec:proofs}.
+
+\section{Free fermions}\label{sec:free}
+
+The lower bound of \Cref{thm:gauss} is \Cref{lem:bound} with the Majorana operators, and the upper bound is the
+best Gaussian path. The proof is in \Cref{sec:proofs}.
+
+\subsection{The evolution at all times}
+A quadratic Hamiltonian has the normal form \phantomsection\label{a:modes}$H=\sum_k\frac{\varepsilon_k}2\,i\gamma_k'\gamma_k''$, and
+$\norm H^2=\frac14\sum\varepsilon_k^2$. The rotation induced by $e^{-iHt}$ has the angles
+$\dist{\varepsilon_kt}$, which gives \eqref{eq:all}. \Cref{fig:growth} compares it with the distance in the
+metric without penalty, and \Cref{fig:folding} shows how the angles fold.
+
+\begin{theorem}\label{thm:free}
+Let $H$ be quadratic and $t\neq0$.
+\begin{enumerate}
+\item If $|t|\varepsilon_1\le\pi$ then $d(1,e^{-iHt})=|t|\,\norm H$.
+\item If $|t|\varepsilon_1<\pi$ the path $s\mapsto e^{-iHs}$, $0\le s\le t$, is the only shortest path, so it
+has no conjugate point before the time $\pi/\varepsilon_1$.
+\item For $n\ge2$ the last time \phantomsection\label{a:tcut}$t_{\rm cut}$ up to which the path is shortest satisfies
+\[
+ \max\Big(\frac{\pi}{\varepsilon_1},\frac{2\pi}{\sum_k\varepsilon_k}\Big)\le t_{\rm cut}\le
+ \frac{2\pi}{\varepsilon_1+\varepsilon_2}.
+\]
+In particular $t_{\rm cut}=\pi/\varepsilon_1$ when the largest energy is repeated.
+\end{enumerate}
+\end{theorem}
+
+The proof is in \Cref{sec:proofs}.
+
+In \Cref{thm:free} the hypothesis $q(w)\ge w/2$ cannot be weakened (\Cref{thm:gauss}). For $q=1$, for instance, the distance
+is at most $\pi$, while $t\norm H$ reaches a multiple of $\sqrt n$ at times of order one.
+
+Part of the window in (3) can be decided for every number of modes.
+
+\begin{corollary}\label{cor:local}
+Let $n\ge2$, $q(2)=1$, $q(w)\ge w/2$ and let $H\ne0$ be quadratic. The first conjugate point of $s\mapsto e^{-iHs}$ is at
+$s=2\pi/(\varepsilon_1+\varepsilon_2)$.
+\end{corollary}
+
+\begin{proof}
+Let $\lambda$ be as in \Cref{prop:conj} and $\bar w=\min(w,2n-w)$, an even number. The list
+$\pm\varepsilon_k$ has sum zero, so a sum of $w$ of its members is minus the sum of the others, and
+$|\lambda|\le\varepsilon_1+\dots+\varepsilon_{\bar w}$. For $\lambda\ne0$ we have $\bar w\ge2$, and the mean of the
+$\bar w$ largest energies is at most the mean of the two largest, so
+$|\lambda|\le\frac{\bar w}2(\varepsilon_1+\varepsilon_2)\le q(w)(\varepsilon_1+\varepsilon_2)$. The values
+$w=2$, $\lambda=\varepsilon_1+\varepsilon_2$, $j=1$ give equality.
+\end{proof}
+
+So for every $n$ the straight path is shortest among nearby paths up to the time
+$2\pi/(\varepsilon_1+\varepsilon_2)$ and not beyond it. What remains is whether a path far from it can be
+shorter. For two and three modes none can. Write \phantomsection\label{a:D}$d_{\rm G}(U)$ for the distance from $1$ to a Gaussian
+unitary $U=e^{-iK}$, $K$ quadratic, over paths of Gaussian unitaries. No phase is allowed here.
+
+\begin{proposition}\label{prop:small}
+Let $n=2$ or $3$, $q(2)=1$ and $q(4)\ge1$, and for $n=3$ also $q(6)\ge3$, with paths in $\Se$ as before. Then $d(1,U)=d_{\rm G}(U)$ for every such $U$. Consequently
+$t_{\rm cut}=2\pi/(\varepsilon_1+\varepsilon_2)$ for every quadratic $H\ne0$.
+\end{proposition}
+
+Both conditions are sharp. For two modes $U=-1$ is reached along the parity operator at length
+$\pi q(4)^{1/2}$, while $d_{\rm G}(-1)=\pi$. For three modes the unitary $U=e^{-iK}$, $K=\frac\pi2\sum_ki\gamma_k'\gamma_k''$,
+is reached along it at length $\tfrac\pi2q(6)^{1/2}$, while its distance among Gaussian unitaries is
+$\tfrac\pi2\sqrt3$. The proof is in \Cref{sec:proofs}. It uses the parity operator: for these $n$ every even string of length $4$ or
+more is that operator times a string of length $2$ or $0$. This fails for $n\ge4$.
+
+For $n\ge4$ the same argument still covers part of the space of paths, namely those that use no string of a length
+between $4$ and $2n-4$.
+
+\begin{proposition}\label{prop:partner}
+Let $n\ge4$, $q(2)=1$ and $q(2n)\ge n$, let $q(2n-2)\ge n-1$ if $n$ is even and $q(2n-2)\ge1$ if $n$ is odd, and
+let \phantomsection\label{a:dP}$d_{\rm P}(U)$ be the distance from $1$ to $U$ over paths whose velocities are combinations of strings of lengths $2$, $2n-2$ and
+$2n$. Then $d_{\rm P}(U)=d_{\rm G}(U)$ for every $U=e^{-iK}$ with $K$ quadratic. For even $n$ the condition on $q(2n-2)$
+is sharp.
+\end{proposition}
+
+So for $q(w)\ge w/2$ a path shorter than every Gaussian path has to use strings of some length between $4$ and
+$2n-4$. For four modes these are the quartic strings. To see that the condition is sharp, take $n$ even, all
+energies equal to $\varepsilon$ and $t=\pi/\varepsilon$. Then $e^{-iHt}=\pm P$, and it is $1$ on one eigenspace of $P$ and
+$-1$ on the other. It is therefore reached along $\frac\pi2(1\mp P)\,i\gamma_1'\gamma_1''$, which has length
+$\frac\pi2(1+q(2n-2))^{1/2}$, while the straight path has length $\frac\pi2\sqrt n$. If $1\le q(2n-2)<n-1$ and the
+other $q(w)$ are at least $w/2$, this shortcut exists although the straight path has no conjugate point before
+this time (\Cref{prop:conj}). Being shortest among nearby paths is not enough.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={$t$},ylabel={distance},legend pos=north west]
+\addplot table[x=t,y=exact]{figs/growth12.dat};
+\addplot table[x=t,y=line]{figs/growth12.dat};
+\addplot table[x=t,y=nopenalty]{figs/growth12.dat};
+\legend{{penalty metric, exact},{$t\norm H$},{no penalty}}
+\end{axis}
+\end{tikzpicture}
+\caption{One random quadratic Hamiltonian on $12$ modes. With the penalty the complexity follows $t\norm H$
+until $t=\pi/\varepsilon_1\approx1.68$ and is given by \eqref{eq:all} afterwards. The distance without
+penalty is computed from the $4096$ eigenvalues; it leaves the line after $t\approx0.65$ and stays below
+$\pi$.}
+\label{fig:growth}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={momentum $k$},ylabel={angle},xmin=-3.1416,xmax=3.1416,legend pos=north east,ymax=12]
+\addplot table[x=k,y=eps]{figs/folding.dat};
+\addplot table[x=k,y=t1]{figs/folding.dat};
+\addplot table[x=k,y=t3]{figs/folding.dat};
+\legend{{$\varepsilon(k)$},{$\dist{0.7\,\varepsilon(k)}$},{$\dist{3\,\varepsilon(k)}$}}
+\end{axis}
+\end{tikzpicture}
+\caption{The critical Ising chain, $\varepsilon(k)=4|\sin(k/2)|$. At time $0.7$ every angle is still
+$\varepsilon t$; at time $3$ the angles have folded back into $[0,\pi]$.}
+\label{fig:folding}
+\end{figure}
+
+\subsection{Long times}
+Past $\pi/\varepsilon_1$ the angles wrap around the circle, and the complexity of a free system stops growing.
+
+
+\begin{corollary}\label{cor:plateau}
+Let \phantomsection\label{a:nu}$\nu$ be the number of nonzero energies and \phantomsection\label{a:C}$C(t)=\dph(1,e^{-iHt})$. Then
+\[
+ \lim_{T\to\infty}\frac1T\int_0^TC(t)^2\,dt=\frac{\pi^2\nu}{12}.
+\]
+\end{corollary}
+
+The proof is in \Cref{sec:proofs}.
+
+No independence of the energies is needed for the mean. For rationally independent energies and large $n$ the values
+$C(t)$ also concentrate near $\pi\sqrt{n/12}$, since the angles become independent and uniform
+(\Cref{fig:plateau,fig:hist}). For commensurate energies $C$ is periodic and returns to zero
+(\Cref{fig:revival}). For a translation invariant chain with a band \phantomsection\label{a:band}$\varepsilon(k)$, formula \eqref{eq:all}
+gives in the limit of large size
+\[
+ \frac{C(t)^2}{n}\longrightarrow\frac14\int_{-\pi}^{\pi}\dist{\varepsilon(k)t}^2\,\frac{dk}{2\pi},
+\]
+a smooth curve that tends to $\pi^2/12$ when $\varepsilon$ is analytic and not constant
+(\Cref{fig:tfim}). \Cref{fig:window} shows the times of \Cref{thm:free}(3) for random quadratic
+Hamiltonians.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={$t$},ylabel={$C(t)/\sqrt n$},legend pos=south east,xmin=0,xmax=20,ymin=0,ymax=1.4]
+\addplot table[x=t,y=a]{figs/tfim.dat};
+\addplot table[x=t,y=b]{figs/tfim.dat};
+\addplot table[x=t,y=c]{figs/tfim.dat};
+\addplot[black,dashed,domain=0:20]{0.9069};
+\legend{{$h=0.25$},{$h=1$},{$h=2$},{$\pi/\sqrt{12}$}}
+\end{axis}
+\end{tikzpicture}
+\caption{Ising chains with $400$ modes, $\varepsilon(k)=2\sqrt{1+h^2-2h\cos k}$. The complexity per square
+root of the size rises linearly and relaxes to the plateau with damped oscillations.}
+\label{fig:tfim}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xmode=log,ymode=log,xlabel={number of modes $n$},ylabel={time},legend pos=south west,
+  cycle list name=color list]
+\addplot table[x=n,y=upper]{figs/window.dat};
+\addplot table[x=n,y=lower]{figs/window.dat};
+\addplot table[x=n,y=nopenalty]{figs/window.dat};
+\legend{{$2\pi/(\varepsilon_1+\varepsilon_2)$},{$\pi/\varepsilon_1$},{$2\pi/\sum\varepsilon_k$}}
+\end{axis}
+\end{tikzpicture}
+\caption{Random quadratic Hamiltonians with energies of order one, means over $12$ samples. The penalty
+keeps the straight path shortest for a time of order one; without it the guarantee decays like $1/n$.}
+\label{fig:window}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xmode=log,xlabel={number of modes $n$},ylabel={$C$ at random late times},legend pos=north west]
+\addplot table[x=n,y=mean]{figs/plateau.dat};
+\addplot[dashed,black] table[x=n,y=theory]{figs/plateau.dat};
+\addplot[gray] table[x=n,y=lo]{figs/plateau.dat};
+\addplot[gray] table[x=n,y=hi]{figs/plateau.dat};
+\legend{mean,{$\pi\sqrt{n/12}$},{$5\%$ and $95\%$}}
+\end{axis}
+\end{tikzpicture}
+\caption{Values of $C(t)$ at $4000$ times drawn uniformly from $[10^3,10^5]$ for one random quadratic
+Hamiltonian at each size.}
+\label{fig:plateau}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={$C(t)$},ylabel={density},ymin=0]
+\addplot table[x=x,y=p]{figs/hist.dat};
+\addplot[dashed,black] table[x=x,y=p]{figs/histmark.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Distribution of $C(t)$ over late times for one random quadratic Hamiltonian on $64$ modes. The
+dashed line is $\pi\sqrt{64/12}$.}
+\label{fig:hist}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={$t/(32\pi)$},ylabel={$C(t)$},xmin=0,xmax=1,ymin=0]
+\addplot table[x=t,y=c]{figs/revival.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Commensurate energies $\varepsilon_k=k/16$, $k=1,\dots,16$: the complexity is periodic with period
+$32\pi$ and returns to zero.}
+\label{fig:revival}
+\end{figure}
+
+\FloatBarrier
+\section{Cheaper interactions}\label{sec:cheap}
+
+What survives when long strings are cheaper than half their length? Two facts bracket the answer.
+First, operators built from several Majoranas certify the straight path under a weaker condition on the
+costs, in a shorter window. Let \phantomsection\label{a:r}$1\le r\le 2n-1$, let \phantomsection\label{a:rbar}$\bar r=\min(r,2n-r)$, and let \phantomsection\label{a:Nr}$N_r(w)$ be the number of
+$r$-element subsets of $\{1,\dots,2n\}$ that meet a fixed set of $w$ elements in an odd number of elements. \Cref{fig:cost} plots $N_r(w)/N_r(2)$ for several $r$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={string length $w$},ylabel={cost needed},legend pos=north west,xmin=2,xmax=40,ymin=0]
+\addplot table[x=w,y=half]{figs/cheap_cost.dat};
+\addplot table[x=w,y=r2]{figs/cheap_cost.dat};
+\addplot table[x=w,y=r5]{figs/cheap_cost.dat};
+\addplot+[color=green!40!black] table[x=w,y=r10]{figs/cheap_cost.dat};
+\legend{{$r=1$: $w/2$},{$r=2$},{$r=5$},{$r=10$}}
+\end{axis}
+\end{tikzpicture}
+\caption{The least cost $N_r(w)/N_r(2)$ that \Cref{prop:rbody} asks of a string of length $w$, for $n=20$.
+Larger $r$ asks less of long strings and certifies a shorter window.}
+\label{fig:cost}
+\end{figure}
+
+\begin{proposition}\label{prop:rbody}
+Let $q(2)=1$ and $q(w)\ge N_r(w)/N_r(2)$ for all even $w$. Then $d(1,e^{-iHt})=|t|\,\norm H$ for every
+quadratic $H$ and $|t|(\varepsilon_1+\dots+\varepsilon_{\bar r})\le\pi$.
+\end{proposition}
+
+The case $r=1$ is \Cref{thm:free}(1). For $r=2$ the condition is $q(w)\ge w(2n-w)/(4n-4)$, which is weaker
+than $q(w)\ge w/2$, and the window is $\pi/(\varepsilon_1+\varepsilon_2)$. Second, conjugate points bound
+the cut time from above.
+
+\begin{proposition}\label{prop:conj}
+Let $q(2)=1$ and let $H$ be quadratic. The path $s\mapsto e^{-iHs}$ has a conjugate point at $s>0$ exactly when
+$s=2\pi j\,q(w)/|\lambda|$ for an integer $j\ge1$, an even $w\le2n$ and a number $\lambda\ne0$ that is a sum of
+$w$ distinct members of the list $\pm\varepsilon_1,\dots,\pm\varepsilon_n$. Hence $t_{\rm cut}$ is at most each
+of these numbers.
+\end{proposition}
+
+Take Nielsen's metric, $q=1$ on quadratic strings and $q=1+\mu$ on longer ones, with $\mu\ge0$ fixed, and
+energies of order one. \Cref{prop:conj} with $w$ the largest even number up to $n$ gives
+$t_{\rm cut}\le 2\pi(1+\mu)/(\varepsilon_1+\dots+\varepsilon_w)$, and $q\ge1$ gives
+$t_{\rm cut}\ge2\pi/(\varepsilon_1+\dots+\varepsilon_n)$. So for bounded penalties the cut time is of order
+$1/n$. (\Cref{fig:cut} shows both bounds for $\mu=1$.) A window of order one needs penalties that grow with the length of the string. Both proofs are in
+\Cref{sec:proofs}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={number of modes $n$},ylabel={$n\,t_{\rm cut}$},legend pos=north east,xmin=6,xmax=200,ymin=4,ymax=19]
+\addplot+[no markers] table[x=n,y=upper]{figs/cheap_cut.dat};
+\addplot+[no markers] table[x=n,y=lower]{figs/cheap_cut.dat};
+\addplot+[no markers,dashed] table[x=n,y=limit]{figs/cheap_cut.dat};
+\legend{{upper bound, \Cref{prop:conj}},{lower bound, \Cref{prop:rbody}},{$(2+\sqrt2)\pi$}}
+\end{axis}
+\end{tikzpicture}
+\caption{Nielsen's metric with $\mu=1$ and all energies equal to $1$. Both bounds are computed exactly for
+each even $n$; the lower one uses the smallest $r$ for which the condition of \Cref{prop:rbody} holds. The
+cut time times $n$ stays between them. The dashed line is a guide that the lower bound approaches.}
+\label{fig:cut}
+\end{figure}
+
+\FloatBarrier
+\section{States behave differently}\label{sec:states}
+
+\Cref{thm:gauss} concerns unitaries. If only the image of one vector is prescribed, the answer changes
+completely. Let \phantomsection\label{a:psi}$\psi$ and $\phi$ be unit vectors of the same parity, let
+\phantomsection\label{a:angle}$\theta=\arccos|\langle\psi,\phi\rangle|\in[0,\pi/2]$, and let \phantomsection\label{a:qmax}$q_{\max}=\max_wq(w)$ over even $w\le2n$. \Cref{fig:states} shows what follows for $q(w)=w/2$.
+
+\begin{proposition}\label{prop:states}
+There is a unitary \phantomsection\label{a:W}$W\in\Se$ with $W\psi$ equal to $\phi$ up to a phase and
+\[
+ d(1,W)\le\theta\sqrt{2q_{\max}/N},\qquad N=2^n .
+\]
+\end{proposition}
+
+\begin{proof}
+Choose the phase of $\phi$ so that $\langle\psi,\phi\rangle=\cos\theta$. If $\theta=0$ take $W=1$. Otherwise let
+$\chi=(\phi-\cos\theta\,\psi)/\sin\theta$ and $K=i\theta(\chi\psi^\dagger-\psi\chi^\dagger)$. Then $K$ is
+Hermitian, traceless and even, $e^{-iK}\psi=\phi$, and $\operatorname{tr}K^2=2\theta^2$. So
+\[
+ g(K,K)=\sum_Sq(|S|)k_S^2\le q_{\max}N^{-1}\operatorname{tr}K^2=2\theta^2q_{\max}/N,
+\]
+and the path $e^{-isK}$, $0\le s\le1$, has the length $\sqrt{g(K,K)}$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ymode=log,xlabel={number of modes $n$},ylabel={length},legend pos=south west,xmin=1,xmax=40]
+\addplot+[no markers] table[x=n,y=gauss]{figs/states.dat};
+\addplot+[no markers,dashed] table[x=n,y=rank2]{figs/states.dat};
+\legend{{Gaussian unitary, all angles $\pi/2$},{any state, \Cref{prop:states}}}
+\end{axis}
+\end{tikzpicture}
+\caption{The cost $q(w)=w/2$. The shortest path to the Gaussian unitary whose angles are all $\pi/2$ has
+length $\pi\sqrt n/4$ (solid). The state it makes from any starting vector is reached by some unitary within
+$\tfrac\pi2\sqrt{2n/2^n}$ (dashed).}
+\label{fig:states}
+\end{figure}
+
+For the cost $q(w)=w/2$ this is at most $\theta\sqrt{2n/2^n}$. A Gaussian unitary that carries the vacuum to a
+Gaussian state with many rotation angles of order one has, by \Cref{thm:gauss}, a length of order $\sqrt n$.
+So an interacting path prepares the same state exponentially faster, although no interacting path
+implements that Gaussian unitary faster. The reason is the normalisation of the metric: a generator of rank
+two has a squared norm of order $2^{-n}$. Only penalties of exponential size can make the Gaussian path the
+shortest preparation. The statement is elementary.
+
+\section{One-site Hamiltonians}\label{sec:onesite}
+The same operators settle the question for products of one-site unitaries. Take $n$ sites, the $j$th of
+dimension \phantomsection\label{a:Dj}$D_j\ge2$. A traceless Hermitian matrix on them splits as
+$K=\sum_SK_S$ over the nonempty sets $S$ of sites, where \phantomsection\label{a:KS}$K_S$ acts as the identity
+outside $S$ and has zero partial trace at every site of $S$. The metric is
+$g(K,K)=\sum_Sq(|S|)\norm{K_S}^2$ with $q(1)=1$. In this section the normalised trace is taken on the whole
+space, of dimension $N=\prod_jD_j$, and $d$ is the distance on $SU(N)$. For qubits this is the metric of
+\Cref{sec:setting} on Pauli strings.
+
+\begin{theorem}\label{thm:onesite}
+Suppose that $q(w)\ge w$ for $2\le w\le n$. Let $H=\sum_jh_j$, where \phantomsection\label{a:hj}$h_j$ is a
+traceless Hermitian matrix on the $j$th site, and let $\Omega_j$ be the largest eigenvalue of $h_j$ minus the
+smallest. If $|t|\Omega_j\le\pi$ for every $j$ then
+\[
+ d(1,e^{-iHt})=|t|\,\norm H=|t|\Big(\sum_j\norm{h_j}^2\Big)^{1/2}.
+\]
+If $|t|\Omega_j<\pi$ for every $j$ then the path $s\mapsto e^{-iHs}$ is the only shortest one.
+\end{theorem}
+
+\begin{corollary}\label{cor:onesite}
+For $n$ qubits the following are equivalent.
+\begin{enumerate}
+\item[(a)] $\dph(1,u_1\otimes\dots\otimes u_n)=\frac12\big(\sum_j\theta_j^2\big)^{1/2}$ for all one-qubit
+unitaries $u_j$, where $\theta_j\in[0,\pi]$ is the angle of the rotation that $u_j$ induces.
+\item[(b)] $q(w)\ge w$ for $2\le w\le n$.
+\end{enumerate}
+\end{corollary}
+
+So in Nielsen's metric, with cost one on weights one and two, a Pauli matrix applied to each of two qubits is
+reached sooner through their product, by a path of length $\pi/2$ instead of $\pi/\sqrt2$. With the penalties
+$\alpha^{w-1}$, $\alpha\ge2$, of \cite{Auzzi}, no product of one-qubit unitaries has a shortcut. The threshold is
+$w$ here and $w/2$ for Gaussian unitaries.
+
+\begin{proposition}\label{prop:qudit}
+Let the sites have dimensions $D_j$ and let $2\le w\le n$ with $q(w)<w$. Suppose that at least $w$ of the
+$D_j$ are even, or that $q(k)\le k$ for $2\le k<w$. Then there is $H=\sum_jh_j$ as in \Cref{thm:onesite}, with
+$\Omega_j\le\pi$ for every $j$, such that $\dph(1,e^{-iH})<\norm H$.
+\end{proposition}
+
+The lower bound behind \Cref{thm:onesite} does not see the phase. So when every $D_j$ is even, the identity
+$\dph(1,e^{-iH})=\norm H$ holds for all such $H$ if and only if $q(w)\ge w$ for $2\le w\le n$. The interactions of the intermediate orders, and with them their penalties, can also be avoided
+altogether.
+
+\begin{proposition}\label{prop:high}
+Let $M\ge2$ and $2\le w\le n$, suppose that at least $w$ of the $D_j$ are multiples of $M$, and suppose that
+\[
+ q(w)<\frac{w}{(M-1)^{w-2}} .
+\]
+Then there is $H=\sum_jh_j$ as in \Cref{thm:onesite}, with $\Omega_j\le\pi$ for every $j$, such that
+$\dph(1,e^{-iH})<\norm H$, whatever the other values of $q$.
+\end{proposition}
+
+For three qutrits the condition reads $q(3)<\frac32$, with $q(2)$ arbitrary. It remains open whether there is a
+shortcut when $q(w)<w$ for some $w$ but no such $w$ meets a condition of
+\Cref{prop:qudit} or of \Cref{prop:high}.
+
+\section{Spins coupled in pairs}\label{sec:pairs}
+The lemma also gives exact distances for interacting spins, when each spin has one partner.
+
+\begin{theorem}\label{thm:pairs}
+Let $H=\sum_kh_k$, where \phantomsection\label{a:hk}$h_k=\sum_{a,b}C^{(k)}_{ab}\sigma_a\sigma_b$ couples the two spins of the $k$th of
+several disjoint pairs, and let \phantomsection\label{a:sing}$s^{(k)}_1\ge s^{(k)}_2\ge s^{(k)}_3$ be the singular values of $C^{(k)}$.
+Let $q(2)=1$ and $q(w)\ge w/2$. Then $d(1,e^{-iHt})=|t|\,\norm H$ for
+$|t|\max_k(s^{(k)}_1+s^{(k)}_2)\le\pi/2$, and for $|t|$ below this bound the straight path is the only
+shortest path.
+\end{theorem}
+
+The proof is in \Cref{sec:proofs}.
+
+The choice of basis matters here: with the fixed operators $\sigma_a$ on each site in place of the
+eigenbasis the bound falls short of the straight path already at relative order $t^2$ (\Cref{fig:basis}).
+
+For Ising couplings the distance is known at all times. If \phantomsection\label{a:Jk}$H=\sum_kJ_kZZ$ on disjoint pairs, then
+\[
+ \dph(1,e^{-iHt})=\tfrac12\Big(\sum_k\dist{2J_kt}^2\Big)^{1/2}.
+\]
+The one-site operators give the lower bound as above, and the angle $J_kt$ of each pair can be reduced
+modulo $\pi$ into $[-\pi/2,\pi/2]$ at the price of a sign. When two pairs attain $\max|J_k|=J$, the straight
+path is shortest exactly up to the time $\pi/2J$: after it, shifting both of their angles by $\pi$ gives the
+same unitary and a shorter path (\Cref{fig:ising}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={$t/t_*$, $t_*=\pi/2\max_k(s_1+s_2)$},ylabel={bound$\,/\,t\norm H$},legend pos=south west]
+\addplot table[x=f,y=eigen]{figs/basis.dat};
+\addplot table[x=f,y=fixed]{figs/basis.dat};
+\legend{eigenbasis of $A_U$,fixed one-site basis}
+\end{axis}
+\end{tikzpicture}
+\caption{Two pairs with random couplings. The eigenbasis gives the exact distance up to $t_*$.}
+\label{fig:basis}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={$t/(\pi/2J)$},ylabel={distance},legend pos=north west]
+\addplot table[x=t,y=straight]{figs/ising.dat};
+\addplot[blue,line width=2pt,opacity=0.35] table[x=t,y=best]{figs/ising.dat};
+\addplot[black,dashed] table[x=t,y=lower]{figs/ising.dat};
+\legend{straight path,shorter of the two paths,one-body bound}
+\end{axis}
+\end{tikzpicture}
+\caption{Two Ising pairs with $J=1$. The one-body bound coincides with the shorter path at all times shown,
+and leaves the straight path at $t=\pi/2$.}
+\label{fig:ising}
+\end{figure}
+
+\FloatBarrier
+\section{Short times for any Hamiltonian}\label{sec:short}
+
+\begin{theorem}\label{thm:short}
+Under \eqref{eq:L}, for every Hamiltonian $H$ and every $t$,
+\[
+ d(1,e^{-iHt})^2\ge\frac{t^2}{c^2}\sum_a\norm{[H,o_a]}^2-\frac{t^4}{12c^2}\sum_a\norm{[H,[H,o_a]]}^2.
+\]
+\end{theorem}
+
+The proof is in \Cref{sec:proofs}.
+
+The first term equals $t^2g(H,H)$ exactly when every term of $H$ has cost equal to half its length, with
+\eqref{eq:L} saturated. Then the bound and the straight path agree to third order.
+
+\begin{corollary}\label{cor:spins}
+Let \phantomsection\label{a:hS}$H=\sum h_SP_S$ consist of two-body Pauli strings with \phantomsection\label{a:J}$|h_S|\le J$, with at most \phantomsection\label{a:Delta}$\Delta$ strings at
+each site, and let $q(2)=1$, $q(w)\ge w/2$. Then for all $t$
+\[
+ t^2\norm H^2\Big(1-\tfrac13\Delta^2(\Delta+1)^2J^2t^2\Big)\le d(1,e^{-iHt})^2\le t^2\norm H^2.
+\]
+\end{corollary}
+
+The proof is in \Cref{sec:proofs}.
+
+The relative error does not depend on $n$.
+This covers chaotic chains and lattices (\Cref{fig:rings,fig:guarantee}).
+\Cref{fig:quartic} shows fermions with all even strings costing half their length, for instance quadratic
+plus quartic Hamiltonians with $q(4)=2$. The angles that enter the bound spread with time
+(\Cref{fig:angles}). \Cref{fig:paths} tests \Cref{lem:bound} on paths that use interacting strings.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={$t$},ylabel={bound$\,/\,t\norm H$},legend pos=south west,
+  yticklabel style={/pgf/number format/precision=3}]
+\addplot table[x=t,y=n4]{figs/rings.dat};
+\addplot table[x=t,y=n6]{figs/rings.dat};
+\addplot table[x=t,y=n8]{figs/rings.dat};
+\legend{$n=4$,$n=6$,$n=8$}
+\end{axis}
+\end{tikzpicture}
+\caption{Rings with random two-body couplings between neighbours. The curves for three sizes nearly
+coincide.}
+\label{fig:rings}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={$t$},ylabel={lower bound$\,/\,t\norm H$},legend pos=south west]
+\addplot table[x=t,y=bound]{figs/guarantee.dat};
+\addplot table[x=t,y=guar]{figs/guarantee.dat};
+\legend{\Cref{lem:bound},\Cref{thm:short}}
+\end{axis}
+\end{tikzpicture}
+\caption{The ring with $n=8$: the bound of \Cref{lem:bound} and the polynomial bound of \Cref{thm:short}.}
+\label{fig:guarantee}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={index of the eigenvalue},ylabel={$\arccos$ of the eigenvalue of $A_U$},legend pos=north east]
+\addplot table[x=i,y=a]{figs/angles.dat};
+\addplot table[x=i,y=b]{figs/angles.dat};
+\addplot table[x=i,y=c]{figs/angles.dat};
+\legend{$t=0.05$,$t=0.15$,$t=0.3$}
+\end{axis}
+\end{tikzpicture}
+\caption{The $24$ angles of the ring with $n=8$ at three times. Their sum of squares is the bound.}
+\label{fig:angles}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={$t$},ylabel={bound$\,/\,t\norm H_g$},legend pos=south west]
+\addplot table[x=t,y=g0]{figs/quartic.dat};
+\addplot table[x=t,y=g1]{figs/quartic.dat};
+\addplot table[x=t,y=g2]{figs/quartic.dat};
+\addplot table[x=t,y=g3]{figs/quartic.dat};
+\legend{$\eta=0$,$\eta=0.25$,$\eta=0.5$,$\eta=1$}
+\end{axis}
+\end{tikzpicture}
+\caption{Six modes, $H=H_2+\eta H_4$ with random quadratic and quartic parts of equal norm, and $q(4)=2$;
+$\norm H_g^2=g(H,H)$. For $\eta=0$ the bound is exact until $\pi/\varepsilon_1$.}
+\label{fig:quartic}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={length of the path},ylabel={one-body bound at its end},legend pos=north west]
+\addplot[only marks,mark=*,mark size=0.9pt,blue] table[x=len,y=bound]{figs/paths_quad.dat};
+\addplot[only marks,mark=*,mark size=0.9pt,red] table[x=len,y=bound]{figs/paths_int.dat};
+\addplot[black,domain=0:6]{x};
+\legend{quadratic velocities,all even velocities,diagonal}
+\end{axis}
+\end{tikzpicture}
+\caption{Four hundred random piecewise constant paths on six modes, with cost $q(w)=w/2$. No point lies
+above the diagonal.}
+\label{fig:paths}
+\end{figure}
+
+\FloatBarrier
+\section{Open problems}
+
+\begin{enumerate}
+\item \emph{The window.} For $n\ge4$ and $\varepsilon_1>\varepsilon_2$, \Cref{thm:free} leaves $t_{\rm cut}$ between
+$\max(\pi/\varepsilon_1,2\pi/\sum\varepsilon_k)$ and $2\pi/(\varepsilon_1+\varepsilon_2)$. For $n=2$ and $3$ the upper end is the answer (\Cref{prop:small}).
+For $n\ge4$ a shorter path before that time, if there is one, is not close to the straight one
+(\Cref{cor:local}) and uses strings of some length between $4$ and $2n-4$ (\Cref{prop:partner}), and we do not
+know whether there is one. Our method stops because the one-body operators see
+the rotation $R$ and not the sign of the unitary that induces it, so deciding the window needs a finer invariant.
+\item \emph{Slowly growing costs.} What is the order of the cut time when $q(w)$ grows with $w$ but more
+slowly than $w/2$, for instance like $\sqrt w$? \Cref{prop:conj} then gives an upper bound that tends to
+zero and \Cref{thm:gauss} no longer applies. The lower bound stops because \Cref{prop:rbody} needs
+$N_r(w)/N_r(2)\le q(w)$, which forces $r$ to be large and the window to be short.
+\item \emph{States.} \Cref{prop:states} shows that Gaussian paths are far from optimal for preparing
+Gaussian states unless some penalty is of order at least $2^n/n$. Which exponential penalties make them
+optimal? Our argument gives nothing here, because the speed of a covariance matrix is not bounded by the
+metric when the penalties are small.
+\item \emph{Interacting systems at late times.} For chaotic Hamiltonians the one-body correlators decay, and
+\Cref{lem:bound} then saturates at a multiple of $\sqrt n$. Going further needs invariants of $k$-body
+operators, with \eqref{eq:L} for suitable costs, and we know none that keep growing.
+\item \emph{Other groups.} For which subgroups and costs is the embedding into the full unitary group
+distance preserving? It is for Gaussian unitaries when $q(w)\ge w/2$, and for products of one-site unitaries with
+small angles when $q(w)\ge w$ (\Cref{thm:onesite}). Both proofs use operators that the subgroup rotates among
+themselves and that generate the whole algebra, and we do not know which other subgroups have them.
+\end{enumerate}
+
+\section*{Code and data availability}
+The program that produces the data of every plot is at
+\url{https://github.com/yspennstate/free-fermion-complexity}. Math Brain, a shared research memory, is
+described at \url{https://github.com/yspennstate/math-brain-public}, and its research atlas is at
+\newline
+\url{https://yspennstate.github.io/math-brain/}.
+
+\section*{Acknowledgments}
+This research was carried out within the Math Brain program~\cite{MathBrainRepo,MathBrainPaper} and uses the
+Brain framework~\cite{BrainFramework}.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the
+European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by Convex
+Nexus Capital, by the Israel Science Foundation (grant 4101/25), and by Axia through the BRAG Research
+Partnership. Computational resources were provided in part by Google Cloud through its education credits
+program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\clearpage
+\begingroup\large
+\section*{Declaration of generative AI and AI-assisted technologies}
+\endgroup
+This paper is part of a broader research project on AI proving mathematical problems. An agent running
+Claude Sonnet 5.6 (Anthropic), working through Math Brain~\cite{MathBrainRepo,MathBrainPaper} on the Brain
+framework~\cite{BrainFramework}, produced the statements, proofs, computations, figures and text of this
+paper under the author's direction. A second agent running Claude Sonnet 5.6, in a reviewer's role,
+read the statements and proofs on free fermions, spin pairs and short times, and proposed
+\Cref{prop:rbody,prop:conj} and the form of \Cref{cor:spins} given here. Further agents running Claude Sonnet 5.6, in reviewers' roles,
+later checked by hand \Cref{prop:conj} in its present form, \Cref{cor:local},
+\Cref{prop:rbody,prop:states}, \Cref{prop:small,prop:partner}, \Cref{thm:onesite},
+\Cref{cor:onesite}, \Cref{prop:qudit} and \Cref{prop:high} with their proofs; the hypotheses of \Cref{prop:small,prop:qudit} are the weaker ones readers proposed. Another agent running Claude Sonnet 5.6, in a reviewer's role, checked the theorems with their proofs and compared the references with their arXiv records. All these checks were made by AI agents. The setting is the geometry of quantum computation of Nielsen and coauthors~\cite{Nielsen06,NDGD,DowlingNielsen}, and the study of conjugate points along free evolution builds on Balasubramanian, DeCross, Kar, Li and Parrikar~\cite{BDKLP}; those results are theirs. The author set the research direction. The author takes full responsibility for the content.
+
+\appendix
+\section{Proofs}\label{sec:proofs}
+
+\begin{proof}[Proof of \Cref{lem:bound}]
+Choose the basis to consist of eigenvectors of $A_U$. Let $U_s$ be a path from $1$ to $U$. Each
+$o_a(s)=U_s^\dagger o_aU_s$ is a unit vector of the real Hilbert space of Hermitian matrices, and
+$\dot o_a=iU_s^\dagger[K_s,o_a]U_s$ has norm $\norm{[K_s,o_a]}$. Hence $(o_1(s),\dots,o_m(s))$ is a curve
+in a product of $m$ unit spheres, and by \eqref{eq:L} its length is at most $c$ times the length of $U_s$.
+The distance in the product between the two ends of the curve is the square root of
+$\sum_a\arccos^2\ip{o_a}{U^\dagger o_aU}$, and $\ip{o_a}{U^\dagger o_aU}$ is the eigenvalue of $A_U$ at
+$o_a$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{lem:speed}]
+(a) An even string commutes with $\gamma_a$ if $a\notin S$ and anticommutes if $a\in S$. In the second
+case $[\gamma_S,\gamma_a]=2\gamma_S\gamma_a$ has norm $2$, and for fixed $a$ these matrices are orthogonal
+for distinct $S$. So $\norm{[K,\gamma_a]}^2=4\sum_{S\ni a}k_S^2$; sum over $a$. (b) A Pauli string
+anticommutes with exactly two of $X_i,Y_i,Z_i$ at each site $i$ of its support and commutes with all
+one-site operators elsewhere, and the same orthogonality holds.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:gauss}]
+(b) implies (a). Let $|S|=w$ be even. Since $\gamma_S^2=1$, the path $e^{-i\gamma_Ss}$, $0\le s\le\pi/2$, ends
+at $-i\gamma_S$ and has length $\frac\pi2\sqrt{q(w)}$. The string $\gamma_S$ anticommutes with $\gamma_a$ for
+$a\in S$ and commutes with the others, so it is Gaussian, with $w/2$ angles equal to $\pi$ and the rest zero.
+By (b) its distance is $\frac\pi2\sqrt{w/2}$. Hence $w/2\le q(w)$.
+
+(a) implies (b). Lower bound. Take $o_a=\gamma_a$. If $e^{i\alpha}U$ is the target, the phase drops out of $A$, and
+$A=\frac12(R+R^T)$ has the eigenvalues $\cos\theta_k$, each twice. So
+$\operatorname{tr}\arccos^2A=2\sum\theta_k^2$, and \Cref{lem:bound} with $c^2=8$ gives
+$\dph(1,U)^2\ge\frac14\sum\theta_k^2$.
+
+Upper bound. Write $R$ in an orthonormal basis as a sum of plane rotations by the angles $\theta_k$. With
+the corresponding Majorana operators $\gamma_k',\gamma_k''$ and a choice of orientations, the unitary
+$e^{-iH_R}$, $H_R=\sum_k\frac{\theta_k}2\,i\gamma_k'\gamma_k''$, induces the rotation $R$. Two unitaries that
+induce the same rotation differ by a phase. The string $i\gamma_k'\gamma_k''$ is a normalised quadratic
+string up to the orthogonal change of basis, which preserves $g$ on quadratic terms. So the path
+$e^{-iH_Rs}$, $0\le s\le1$, has length $\norm{H_R}=\frac12(\sum\theta_k^2)^{1/2}$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:free}]
+(1) The path gives $\le$, and \Cref{lem:bound} gives $\ge$ since $\dist{\varepsilon_kt}=\varepsilon_k|t|$.
+
+(2) Let $t>0$ and let $U_s$, $0\le s\le t$, be a shortest path, parametrised with constant speed. In the
+proof of \Cref{lem:bound} the curve $(o_a(s))$ has length at most $c\,t\norm H$, which equals the distance
+between its ends. So it is a minimal geodesic of the product of spheres between points whose angles in every
+factor are smaller than $\pi$. Such a geodesic is unique, so $o_a(s)=e^{iHs}o_ae^{-iHs}$. The $\gamma_a$
+span $V$ and generate the whole matrix algebra, hence $U_s$ equals $e^{-iHs}$ up to a phase, which is $1$ by
+continuity.
+
+(3) The first term of the maximum is (1). For the second, $q\ge1$ on all even strings, so $d$ is at least
+the distance in the metric with $q=1$, and there the straight path is shortest while the spectrum of $Ht$
+has width at most $2\pi$; the width is $t\sum\varepsilon_k$. For the upper bound put
+\phantomsection\label{a:phik}$\phi_k=\varepsilon_kt/2$ and $Z_k=i\gamma_k'\gamma_k''$, so that $e^{-iHt}=\prod_ke^{-i\phi_kZ_k}$. Replacing
+$\phi_1,\phi_2$ by $\phi_1-\pi,\phi_2-\pi$ changes the sign twice and leaves the unitary unchanged. The new
+path is shorter if $\phi_1+\phi_2>\pi$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{prop:small}]
+A Gaussian path has $g=\norm{K_s}^2$ with $K_s$ quadratic, so $d\le d_{\rm G}$. Write $U=\prod_ke^{-i\phi_kZ_k}$ in a
+normal form. Since $e^{-i\pi Z_k}=-1$, the vectors $\phi+\pi\ell$ with $\ell\in\mathbb Z^n$ and $\sum_k\ell_k$ even give
+the same $U$, and $d_{\rm G}(U)$ is the smallest of their lengths. The shortest one can be chosen with
+$\phi_1\ge|\phi_2|\ge\dots\ge|\phi_n|$ and $\phi_1+|\phi_2|\le\pi$, and then $d_{\rm G}(U)\le\pi$. Let \phantomsection\label{a:P}$P$ be the parity operator,
+the Hermitian product of all $2n$ Majorana operators. It commutes with even operators, and $P^2=1$.
+
+\emph{Two modes.} An even velocity is $K=A+\beta P$ with $A$ quadratic, and $g(K,K)=\norm A^2+q(4)\beta^2$. On
+the eigenspaces $P=\pm1$ the path is therefore $e^{\mp i\Theta(s)}G(s)$, where $G$ is the Gaussian path with
+velocity $A$ and $\Theta(s)=\int_0^s\beta$. On each eigenspace the Gaussian unitaries are $SU(2)$. At the end of the
+path $e^{\mp i\Theta}G=U$, so $e^{i\Theta}$ is a scalar of $SU(2)$, $\Theta=k\pi$, and $G(1)=(-1)^kU$. By Minkowski's
+inequality the length is at least $\big(d_{\rm G}((-1)^kU)^2+q(4)k^2\pi^2\big)^{1/2}$, which for $k\ne0$ is at least
+$\pi\ge d_{\rm G}(U)$ since $q(4)\ge1$.
+
+\emph{Three modes.} A string of length $4$ is, up to sign, $P$ times the complementary string of length $2$.
+So an even velocity is $K=A+PB+\beta P$ with $A,B$ quadratic, and
+$g(K,K)=\norm A^2+q(4)\norm B^2+q(6)\beta^2$. Both eigenspaces of $P$ have dimension $4$, the Gaussian
+unitaries act on each of them as all of $SU(4)$, and for quadratic $A$ the normalised trace norm on either
+eigenspace equals $\norm A$. On $P=\pm1$ the path is $e^{\mp i\Theta}G_\pm$, where $G_\pm$ is the Gaussian path with
+velocity $A\pm B$. At the end $e^{\mp i\Theta}G_\pm=U$ on the eigenspace, so $\Theta=k\pi/2$. Let $\zeta$ be the Gaussian
+unitary equal to $i$ on $P=1$ and to $-i$ on $P=-1$. Then $G_+=\zeta^kU$ and $G_-=\zeta^kU$ at the end.
+Since $q(4)\ge1$,
+\[
+ g(K,K)\ge\tfrac12\big(\norm{A+B}^2+\norm{A-B}^2\big)+q(6)\beta^2 ,
+\]
+and Minkowski's inequality shows that the length squared is at least $d_{\rm G}(\zeta^kU)^2+q(6)k^2\pi^2/4$. It
+remains to see that this is at least $d_{\rm G}(U)^2$. This is clear for $k=0$, and for $|k|\ge2$ because
+$q(6)\ge3$ and $d_{\rm G}(U)\le\pi$. Let $|k|=1$. The vectors belonging to $\zeta^kU$ are $\phi+\frac\pi2u$ with
+all $u_j$ odd, and
+\[
+ \Big|\phi+\frac\pi2u\Big|^2+\frac{3\pi^2}4-|\phi|^2
+ =\pi\sum_{j=1}^3u_j\phi_j+\frac{\pi^2}4\sum_{j=1}^3(u_j^2+1)
+ \ge\pi\sum_{j=1}^3\Big(\frac{\pi(u_j^2+1)}4-|u_j\phi_j|\Big).
+\]
+Since $|\phi_j|\le\pi$, each term on the right is smallest at $|u_j|=1$. So the sum is at least
+$\frac{3\pi}2-\sum|\phi_j|$, which is not negative because $\phi_1+|\phi_2|\le\pi$ and $|\phi_3|\le\pi/2$.
+
+\emph{The cut time.} Take $U=e^{-iHt}$, so that $\phi_k=\varepsilon_kt/2$. The straight path has length
+$|\phi|$. This equals $d_{\rm G}(U)$ if $\phi_1+\phi_2\le\pi$, the angles here being non-negative and decreasing.
+Indeed every quadratic logarithm of $U$ has angles which, up to order and signs of the $\phi_j$, are
+$\pm\phi_j+\pi k_j$ with $k\in\mathbb Z^n$ and $\sum_jk_j$ even (if the sum is odd then $\operatorname{tr}U=-\operatorname{tr}U$, so some
+$\phi_j=\pi/2$, where changing the sign changes $k_j$ by one), and
+$\sum_j(\pm\phi_j+\pi k_j)^2-\sum_j\phi_j^2\ge\pi\sum_j|k_j|(\pi|k_j|-2|\phi_j|)$. Only $\phi_1$ can exceed
+$\pi/2$, by some $\delta$, and then every other angle is at most $\pi/2-\delta$; if $k_1$ is odd then so is
+another $k_j$. So the right side is not negative. Otherwise lowering $\phi_1$ and $\phi_2$ by $\pi$ gives a
+shorter path to the same unitary.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{prop:partner}]
+A string of length $2n-2$ is, up to sign, $P$ times a string of length $2$, and the string of length $2n$ is $P$.
+So a velocity is $K=A+PB+\beta P$ with $A,B$ quadratic, and on $P=\pm1$ the path is $e^{\mp i\Theta}G_\pm$ as in the
+case of three modes. Here
+\begin{equation}\label{eq:partner}
+ g(K,K)=\tfrac12\big(\norm{A+B}^2+\norm{A-B}^2\big)+\big(q(2n-2)-1\big)\norm B^2+q(2n)\beta^2 .
+\end{equation}
+Since $d_{\rm G}$ bounds $d_{\rm P}$ from above, we need only the lower bound. Let $\xi_\pm=U^{-1}G_\pm(1)$. It acts on
+the eigenspace $P=\pm1$ as the scalar $e^{\pm i\Theta(1)}$. A Gaussian unitary that is a scalar there commutes with
+all Gaussian unitaries: its commutators with them act trivially on that eigenspace, they form a connected set, and
+only finitely many Gaussian unitaries act trivially. So $\xi_\pm$ is one of $\pm1$ and $\pm\omega$, where
+$\omega=\prod_ke^{-i\pi Z_k/2}$ equals $\pm P$ for even $n$ and $\pm iP$ for odd $n$. Hence
+$\Theta(1)\in\frac\pi2\mathbb Z$.
+
+Write $\phi$ for the shortest vector of $U$, chosen as in the proof of \Cref{prop:small}. It lies in the region
+where $|\phi_j|+|\phi_k|\le\pi$ for all $j\ne k$. For $n\ge4$ the corners of this region are the vectors with one
+entry $\pm\pi$ and the others zero, and the vectors with all entries $\pm\pi/2$. So
+$d_{\rm G}(U)^2=|\phi|^2\le n\pi^2/4$. If $\Theta(1)\ne0$, the length squared is at least
+$q(2n)\Theta(1)^2\ge n\pi^2/4$, which is enough.
+
+Let $\Theta(1)=0$. Then $\xi_\pm$ is $1$ on $P=\pm1$. For odd $n$ this forces $\xi_\pm=1$, so $G_\pm(1)=U$, and
+\eqref{eq:partner} with Minkowski's inequality gives the claim. Let $n$ be even, and let $\omega_+$ and
+$\omega_-=-\omega_+$ be the elements among $\pm\omega$ that are $1$ on $P=1$ and on $P=-1$. Then
+$\xi_\pm\in\{1,\omega_\pm\}$. If both are $1$ we conclude as before. Otherwise $\xi_+\ne\xi_-$, and
+$G_-^{-1}G_+$ is a path of Gaussian unitaries from $1$ to $\xi_-^{-1}\xi_+$ whose velocity has norm $2\norm B$.
+The end is $-1$ or $\pm\omega$, at distance $\pi$ or $\pi\sqrt n/2\ge\pi$ from $1$, so
+$\int_0^1\norm B\,ds\ge\pi/2$. By \eqref{eq:partner}, Minkowski's inequality and $q(2n-2)\ge n-1$,
+\[
+ \text{length}^2\ge\tfrac12\big(d_{\rm G}(U\xi_+)^2+d_{\rm G}(U\xi_-)^2\big)+\tfrac{n-2}4\pi^2 .
+\]
+Here $d_{\rm G}(U\xi_+)=|\phi+\pi u|$ and $d_{\rm G}(U\xi_-)=|\phi+\pi v|$ for suitable vectors $u,v$, which have
+integer entries with even sum when the $\xi$ in question is $1$, and entries in $\frac12+\mathbb Z$ when it is
+$\omega_\pm$, the sums for $\omega_+$ and $\omega_-$ differing in parity. It remains to show that, for all $\phi$ in the region above and all $u,v$ of these two kinds,
+\[
+ \delta(\phi)=\tfrac12\big(|\phi+\pi u|^2+|\phi+\pi v|^2\big)+\tfrac{n-2}4\pi^2-|\phi|^2
+\]
+is not negative. For fixed $u,v$ it is affine in $\phi$, so the corners suffice. At $\phi=\pm\pi e_j$, with $e_j$ a unit vector, a vector with half-integer entries gives $|u\pm e_j|^2\ge n/4$, and at least one of $u,v$ is such a vector, so
+$\delta/\pi^2\ge\frac n8+\frac{n-2}4-1\ge0$. At a corner $\phi=\pi h$ with all $h_j=\pm\frac12$: if exactly one of $u,v$
+has integer entries, its term is at least $n/4$, and $\delta/\pi^2\ge\frac n8+\frac{n-2}4-\frac n4=\frac{n-4}8\ge0$. If
+both have half-integer entries, $h+u$ and $h+v$ are integer vectors which are not both zero, because $u$ and $v$
+lie in different classes, so $\delta/\pi^2\ge\frac12+\frac{n-2}4-\frac n4=0$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:plateau}]
+For $\varepsilon\neq0$ the mean of $\dist{\varepsilon t}^2$ over long times is
+$\frac1{2\pi}\int_{-\pi}^{\pi}x^2dx=\pi^2/3$. Sum over $k$ in \eqref{eq:all}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{prop:rbody}]
+Take for $o_a$ the Majorana strings $\gamma_F$ with $|F|=r$. An even string $\gamma_S$ anticommutes with
+$\gamma_F$ exactly when $|F\cap S|$ is odd, so, as in \Cref{lem:speed},
+$\sum_F\norm{[K,\gamma_F]}^2=4\sum_SN_r(|S|)k_S^2$. Hence \eqref{eq:L} holds with $c^2=4N_r(2)$, and
+$N_r(2)=2\binom{2n-2}{r-1}$. The evolution rotates the span of the $\gamma_F$ by the $r$th exterior power of
+the rotation of the Majoranas. Its angles are the sums $t\sum_{j\in I}\lambda_j$ over $r$-element sets $I$,
+where $\lambda_1,\dots,\lambda_{2n}$ are the numbers $\pm\varepsilon_k$. They are at most $\pi$ in modulus
+in the window. Since $\sum_j\lambda_j=0$,
+\[
+ \sum_{|I|=r}\Big(\sum_{j\in I}\lambda_j\Big)^2
+ =\Big[\binom{2n-1}{r-1}-\binom{2n-2}{r-2}\Big]\sum_j\lambda_j^2=2\binom{2n-2}{r-1}\sum_k\varepsilon_k^2 .
+\]
+So $\operatorname{tr}\arccos^2A_U$ equals this sum times $t^2$, and \Cref{lem:bound} gives
+$d^2\ge\frac{t^2}4\sum\varepsilon_k^2=t^2\norm H^2$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{prop:conj}]
+Perturb the velocity $H$ of the geodesic by $k(s)$. The linearised geodesic equation preserves the span of the
+strings of each length $w$, because $D=[H,\cdot\,]$ does, and on it reads $q(w)\,k'=-i(q(w)-1)Dk$. So
+$k(u)=e^{-iu(1-1/q(w))D}k_0$. The endpoint is unchanged to first order when $\int_0^se^{iuD}k(u)\,du=0$, that
+is, when
+\[
+ \int_0^se^{iuD/q(w)}\,du\;k_0=0 .
+\]
+In an eigenbasis of $D$ this has a solution $k_0\ne0$ exactly when $D$ has an eigenvalue $\lambda\ne0$ with
+$s\lambda/q(w)\in2\pi\mathbb Z$. Eigenvalues come in pairs $\pm\lambda$ with adjoint eigenvectors, so the
+Jacobi field can be taken Hermitian. Different lengths do not mix. Finally, $D$ acts on the strings of length
+$w$ as the $w$th exterior power of its action on the $\gamma_a$, whose eigenvalues are
+$\pm\varepsilon_1,\dots,\pm\varepsilon_n$. A geodesic is not shortest beyond a conjugate point.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:onesite}]
+At the $j$th site take an orthonormal basis $o_{ja}$, $1\le a<D_j^2$, of the traceless Hermitian matrices. For a
+traceless $X$ on that site $\sum_a[o_{ja},[o_{ja},X]]=2D_j^2X$. If $j\in S$, expanding $K_S$ in the $o_{jb}$
+therefore gives $\sum_a\norm{[K_S,o_{ja}]}^2=2D_j^2\norm{K_S}^2$. The commutator vanishes if $j\notin S$, and it
+again has zero partial trace at every site of $S$, so different sets give orthogonal terms. Hence
+\[
+ \sum_jD_j^{-2}\sum_a\norm{[K,o_{ja}]}^2=2\sum_S|S|\,\norm{K_S}^2\le2\,g(K,K).
+\]
+As in the proof of \Cref{lem:bound}, along a path $U_s$ the vectors $U_s^\dagger o_{ja}U_s$ therefore move in a
+product of spheres, the sphere $(j,a)$ having radius $1/D_j$, on a curve at most $\sqrt2$ times as long as the
+path. Let the path end at $e^{-iHt}$ up to a phase. The ends of the curve are $o_{ja}$ and $u_j^\dagger o_{ja}u_j$
+with $u_j=e^{-ih_jt}$. Choose the $o_{ja}$ to be eigenvectors of the symmetric part of this action. If
+$\lambda_1,\dots,\lambda_{D_j}$ are the eigenvalues of $th_j$, the angles at the $j$th site are
+$|\lambda_k-\lambda_l|$ for $k\ne l$, together with $D_j-1$ zeros, and by the hypothesis they lie in $[0,\pi]$. So
+the squared distance between the ends is
+\[
+ \sum_jD_j^{-2}\sum_{k,l}(\lambda_k-\lambda_l)^2=\sum_j\frac2{D_j}\sum_k\lambda_k^2=2t^2\sum_j\norm{h_j}^2 ,
+\]
+and the path has length at least $|t|(\sum_j\norm{h_j}^2)^{1/2}$. The straight path has this length, since
+$q(1)=1$. If all angles are smaller than $\pi$, the minimal geodesic between the ends is unique, so a shortest
+path of constant speed has $U_s^\dagger o_{ja}U_s=e^{iHs}o_{ja}e^{-iHs}$. The one-site matrices generate the whole
+algebra, hence $U_s=e^{-iHs}$ up to a phase, which is $1$ by continuity.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:onesite}]
+(b) implies (a). Up to a phase $u_j=e^{-ih_j}$ with $h_j$ traceless, $\Omega_j=\theta_j$ and
+$\norm{h_j}=\theta_j/2$. The lower bound in the proof of \Cref{thm:onesite} does not see the phase, and the
+straight path attains it.
+
+(a) implies (b). Let $2\le w\le n$ and let $P$ be a Pauli string of weight $w$. It is a product of one-qubit
+unitaries with $w$ angles equal to $\pi$, so $\dph(1,P)=\frac\pi2\sqrt w$. The path $e^{-iPs}$,
+$0\le s\le\pi/2$, ends at $-iP$ and has length $\frac\pi2\sqrt{q(w)}$.
+\end{proof}
+\begin{proof}[Proof of \Cref{prop:qudit}]
+Choose $w$ sites and on each of them a Hermitian unitary \phantomsection\label{a:eta}$\eta_j\ne\pm1$ with
+normalised trace $\tau_j$, so that $\norm{\eta_j-\tau_j}^2=1-\tau_j^2$. Put $h_j=\frac\pi2(\eta_j-\tau_j)$ on
+these sites and $h_j=0$ elsewhere, and let $\eta$ be the product of the $\eta_j$. Then $\Omega_j\le\pi$, the
+unitary $e^{-iH}$ is $\eta$ up to a phase, and $\norm H^2=\frac{\pi^2}4\sum_j(1-\tau_j^2)$. Since $\eta^2=1$,
+the path $e^{-isK}$, $0\le s\le1$, with $K=\frac\pi2(\eta-\prod_j\tau_j)$ also ends at $\eta$ up to a phase.
+Write each $\eta_j$ as $\tau_j+(\eta_j-\tau_j)$ and expand. For a nonempty set $S$ of chosen sites
+\[
+ K_S=\frac\pi2\prod_{j\notin S}\tau_j\bigotimes_{j\in S}(\eta_j-\tau_j),\qquad
+ g(K,K)=\frac{\pi^2}4\sum_Sq(|S|)\,p_S,
+\]
+where $p_S=\prod_{j\in S}(1-\tau_j^2)\prod_{j\notin S}\tau_j^2$ and $j$ runs over the chosen sites. The numbers
+$p_S$, the empty set included, add up to $1$, and $\sum_S|S|\,p_S=\sum_j(1-\tau_j^2)$, so
+$\norm H^2=\frac{\pi^2}4\sum_S|S|\,p_S$. If the chosen sites have even dimension, take $\tau_j=0$. Then only the
+set of all $w$ sites has $p_S\ne0$, and $g(K,K)=\pi^2q(w)/4<\pi^2w/4$. If instead $q(k)\le k$ for $k<w$, then
+$q(|S|)\le|S|$ for every $S$, with strict inequality for the set of all $w$ sites, which has $p_S>0$.
+\end{proof}
+\begin{proof}[Proof of \Cref{prop:high}]
+Choose $w$ sites whose dimensions are multiples of $M$, take on each a projection of normalised trace $1/M$,
+and let \phantomsection\label{a:vrho}$\varrho_j$ be that projection minus $1/M$. Put $h_j=-\pi\varrho_j$ on these
+sites and $h_j=0$ elsewhere, so that $\Omega_j=\pi$ and $\norm H^2=\pi^2wv$ with $v=\norm{\varrho_j}^2=(M-1)/M^2$.
+Expanding the product, with $b_j\in\{0,1\}$ the eigenvalues of the projections, gives
+\[
+ M^{w-2}\prod_j\Big(b_j-\frac1M\Big)\equiv\text{constant}+\frac{(-1)^{w-1}}{M}\sum_jb_j\pmod1 ,
+\]
+because every term with two or more of the $b_j$ has an integer coefficient. Let $\vartheta=1/M$ for even $w$ and
+$\vartheta=1-1/M$ for odd $w$, so that $\vartheta\equiv(-1)^w/M$, and put
+\[
+ K=\pi(2\vartheta-1)\sum_j\varrho_j+2\pi M^{w-2}\prod_j\varrho_j .
+\]
+By the congruence $(K-H)/2\pi$ has all its eigenvalues equal to one number modulo $1$, and $H$ and $K$ commute,
+so $e^{-iK}=e^{-iH}$ up to a phase. The first sum in $K$ acts on single sites and the second term on all $w$
+of them, with no part of an intermediate order. Since $(2\vartheta-1)^2=(1-2/M)^2$,
+\[
+ g(K,K)=\pi^2wv\Big(1-\frac2M\Big)^2+4\pi^2q(w)\,M^{2w-4}v^w ,
+\]
+and $g(K,K)<\norm H^2$ exactly when $q(w)<w/(M-1)^{w-2}$. The path $e^{-isK}$, $0\le s\le1$, has length
+$g(K,K)^{1/2}$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:pairs}]
+Local rotations bring $h_k$ to $\sum_a\kappa_a\,\sigma_a\otimes\sigma_a$ with $|\kappa_a|=s_a$. The three terms
+commute. Take $O=\sigma_1\otimes1$ and $O'=1\otimes\sigma_1$. The terms with $a=2,3$ anticommute with $O$, so
+$U^\dagger OU=e^{2i\kappa_2t\,\sigma_2\sigma_2}e^{2i\kappa_3t\,\sigma_3\sigma_3}O$ with $U=e^{-iHt}$. Expanding, the
+part of $U^\dagger OU$ in the span of one-site operators is
+$\cos 2\kappa_2t\cos 2\kappa_3t\;O+\sin 2\kappa_2t\sin 2\kappa_3t\;O'$. Hence $(O\pm O')/\sqrt2$ are eigenvectors of $A_U$
+with eigenvalues $\cos 2(\kappa_2\mp\kappa_3)t$, and similarly for the other two indices. All angles are at most $\pi$
+under the hypothesis, and
+$\operatorname{tr}\arccos^2A_U=\sum_{\rm pairs}4t^2\sum_{a<b}\big[(\kappa_a-\kappa_b)^2+(\kappa_a+\kappa_b)^2\big]
+=16t^2\sum_{\rm pairs}\sum_a\kappa_a^2=16t^2\norm H^2$. Apply \Cref{lem:bound}. Uniqueness follows as in
+\Cref{thm:free}, the one-site operators generating the algebra.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:short}]
+Put \phantomsection\label{a:L}$L=[H,\,\cdot\,]$, which is self-adjoint for the inner product of matrices, and $U=e^{-iHt}$. Then
+$U^\dagger oU=e^{itL}o$. Since $\arccos^2x\ge2(1-x)$ on $[-1,1]$,
+\[
+ \operatorname{tr}\arccos^2A_U\ge\sum_a\big(2-2\ip{o_a}{U^\dagger o_aU}\big)=\sum_a\ip{o_a}{(2-2\cos tL)\,o_a}.
+\]
+Now $2-2\cos x\ge x^2-x^4/12$, so the right side is at least
+$\sum_a\big(t^2\norm{Lo_a}^2-\tfrac{t^4}{12}\norm{L^2o_a}^2\big)$. Apply \Cref{lem:bound}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:spins}]
+By \Cref{lem:speed}(b) the first sum in \Cref{thm:short} is $16\norm H^2$. For a one-site operator $o$ at
+the site $i$, $[H,o]$ only involves the strings of $H$ at $i$, so it is supported on $i$ and at most $\Delta$
+other sites. At most $\Delta(\Delta+1)$ strings of $H$ meet these sites, hence
+$\norm{[H,[H,o]]}\le 2\Delta(\Delta+1)J\,\norm{[H,o]}$. So the second sum is at most
+$64\,\Delta^2(\Delta+1)^2J^2\norm H^2$.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{BDKLP} V. Balasubramanian, M. DeCross, A. Kar, C. Li, O. Parrikar, Complexity growth in integrable
+and chaotic models, JHEP 2021, 11, doi:10.1007/JHEP07(2021)011, arXiv:2101.02209.
+
+\bibitem{BrownSusskind} A. R. Brown, L. Susskind, Second law of quantum complexity, Phys. Rev. D 97 (2018)
+086015, doi:10.1103/PhysRevD.97.086015, arXiv:1701.01107.
+
+\bibitem{Brown} A. R. Brown, A quantum complexity lower bound from differential geometry, Nat. Phys. 19
+(2023) 401--406, doi:10.1038/s41567-022-01884-6, arXiv:2112.05724.
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\newline\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{Bu} K. Bu, R. J. Garcia, A. Jaffe, D. E. Koh, L. Li, Complexity of quantum circuits via
+sensitivity, magic, and coherence, Comm. Math. Phys. 405 (2024) 161, doi:10.1007/s00220-024-05030-6, arXiv:2204.12051.
+
+\bibitem{DowlingNielsen} M. R. Dowling, M. A. Nielsen, The geometry of quantum computation, Quantum Inf.
+Comput. 8 (2008) 861--899, arXiv:quant-ph/0701004.
+
+\bibitem{Chapman} S. Chapman, M. P. Heller, H. Marrochio, F. Pastawski, Toward a definition of complexity for
+quantum field theory states, Phys. Rev. Lett. 120 (2018) 121602, doi:10.1103/PhysRevLett.120.121602,
+arXiv:1707.08582.
+
+\bibitem{Craps} B. Craps, M. De Clerck, O. Evnin, P. Hacker, M. Pavlov, Bounds on quantum evolution complexity
+via lattice cryptography, SciPost Phys. 13 (2022) 090, doi:10.21468/SciPostPhys.13.4.090, arXiv:2202.13924.
+
+\bibitem{Eisert} J. Eisert, Entangling power and quantum circuit complexity, Phys. Rev. Lett. 127 (2021)
+020501, doi:10.1103/PhysRevLett.127.020501, arXiv:2104.03332.
+
+\bibitem{HacklMyers} L. Hackl, R. C. Myers, Circuit complexity for free fermions, JHEP 2018, 139,
+doi:10.1007/JHEP07(2018)139, arXiv:1803.10638.
+
+\bibitem{Haferkamp} J. Haferkamp, P. Faist, N. B. T. Kothakonda, J. Eisert, N. Yunger Halpern, Linear growth
+of quantum circuit complexity, Nat. Phys. 18 (2022) 528--532, doi:10.1038/s41567-022-01539-6, arXiv:2106.05305.
+
+\bibitem{JeffersonMyers} R. A. Jefferson, R. C. Myers, Circuit complexity in quantum field theory, JHEP 2017,
+107, doi:10.1007/JHEP10(2017)107, arXiv:1707.08570.
+
+\bibitem{Khan} R. Khan, C. Krishnan, S. Sharma, Circuit complexity in fermionic field theory, Phys. Rev. D
+98 (2018) 126001, doi:10.1103/PhysRevD.98.126001, arXiv:1801.07620.
+
+\bibitem{Li} L. Li, K. Bu, D. E. Koh, A. Jaffe, S. Lloyd, Wasserstein complexity of quantum circuits,
+J. Phys. A 58 (2025) 265302, doi:10.1088/1751-8121/ade381, arXiv:2208.06306.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math research brain: the method, with a worked example},
+2026, \url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent
+mathematical research}, October 2026, \url{https://doi.org/10.5281/zenodo.24156239}.
+
+\bibitem{Nielsen06} M. A. Nielsen, A geometric approach to quantum circuit lower bounds, Quantum Inf.
+Comput. 6 (2006) 213--262, arXiv:quant-ph/0502070.
+
+\bibitem{NDGD} M. A. Nielsen, M. R. Dowling, M. Gu, A. C. Doherty, Quantum computation as geometry, Science
+311 (2006) 1133--1135, doi:10.1126/science.1121541, arXiv:quant-ph/0603161.
+
+\bibitem{Susskind14} L. Susskind, Computational complexity and black hole horizons, Fortschr. Phys. 64
+(2016) 24--43, doi:10.1002/prop.201500092, arXiv:1402.5674.
+
+\bibitem{Auzzi} R. Auzzi, S. Baiguera, G. B. De Luca, A. Legramandi, G. Nardelli, N. Zenoni, Geometry of
+quantum complexity, Phys. Rev. D 103 (2021) 106021, arXiv:2011.07601.
+
+\end{thebibliography}
+
+\section*{Table of notation}
+\label{sec:notation}
+
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{0.23\linewidth}p{0.48\linewidth}p{0.23\linewidth}@{}}
+\toprule
+Symbol & Meaning & Section\\
+\midrule
+\endhead
+$n$, $N=2^n$ & number of modes or spins, and the dimension of the space & \mbox{\Cref{sec:setting}, p.~\pageref{a:N}}\\
+$\ip AB$, $\norm A$ & inner product of Hermitian matrices, the normalized trace of $AB$, and its norm & \mbox{\Cref{sec:setting}, p.~\pageref{a:ip}}\\
+$P_S$, $X$, $Y$, $Z$ & Pauli string differing from the identity on the sites $S$, and the Pauli matrices & \mbox{\Cref{sec:setting}, p.~\pageref{a:pauli}}\\
+$\gamma_a$, $\gamma_1,\dots,\gamma_{2n}$ & the $2n$ Majorana operators & \mbox{\Cref{sec:setting}, p.~\pageref{a:maj}}\\
+$\gamma_S$, $S$ & Majorana string on the index set $S$ & \mbox{\Cref{sec:setting}, p.~\pageref{a:string}}\\
+$\Se$ & group of parity preserving unitaries in $SU(N)$ & \mbox{\Cref{sec:setting}, p.~\pageref{a:se}}\\
+$w$ & length or weight of a string & \mbox{\Cref{sec:intro}, p.~\pageref{a:w}}\\
+$q(w)$ & cost of a string of length $w$, with $q(2)=1$ & \mbox{\Cref{sec:intro}, p.~\pageref{a:q}}\\
+$K$, $k_S$ & a velocity and its coefficients on strings & \mbox{\Cref{sec:setting}, p.~\pageref{a:K}}\\
+$g(K,K)$ & squared length of a velocity in the metric & \mbox{\Cref{sec:setting}, p.~\pageref{a:g}}\\
+$\mu$ & extra penalty on long strings in Nielsen's metric & \mbox{\Cref{sec:setting}, p.~\pageref{a:mu}}\\
+$U_s$, $K_s$ & a path of unitaries and its velocity & \mbox{\Cref{sec:setting}, p.~\pageref{a:path}}\\
+$d(1,U)$ & distance from the identity to $U$ & \mbox{\Cref{sec:setting}, p.~\pageref{a:d}}\\
+$\dph(1,U)$ & distance from the identity to $U$ up to a global phase & \mbox{\Cref{sec:intro}, p.~\pageref{a:dph}}\\
+$R$, $R_{ab}$ & rotation of the Majorana operators induced by a Gaussian unitary & \mbox{\Cref{sec:intro}, p.~\pageref{a:R}}\\
+$\theta_k$ & rotation angles of $R$, taken in $[0,\pi]$ & \mbox{\Cref{sec:intro}, p.~\pageref{a:theta}}\\
+$H$, $\varepsilon_1,\dots,\varepsilon_n$ & a quadratic Hamiltonian and its single-particle energies in decreasing order & \mbox{\Cref{sec:intro}, p.~\pageref{a:eps}}\\
+$\dist{x}$ & distance from $x$ to the nearest multiple of $2\pi$ & \mbox{\Cref{sec:intro}, p.~\pageref{a:modx}}\\
+$V$ & real space of traceless Hermitian operators rotated by the unitary & \mbox{\Cref{sec:bound}, p.~\pageref{a:V}}\\
+$o_1,\dots,o_m$ & orthonormal basis of $V$ and its size & \mbox{\Cref{sec:bound}, p.~\pageref{a:basis}}\\
+$c$ & constant bounding the speed of the basis operators along a path & \mbox{\Cref{sec:bound}, p.~\pageref{a:c}}\\
+$A_U$ & symmetric matrix of correlations between basis operators and their images under $U$ & \mbox{\Cref{sec:bound}, p.~\pageref{a:AU}}\\
+$\gamma_k'$, $\gamma_k''$ & the pair of Majorana operators of the $k$th normal mode & \mbox{\Cref{sec:free}, p.~\pageref{a:modes}}\\
+$t_{\rm cut}$ & last time up to which the straight path is shortest & \mbox{\Cref{sec:free}, p.~\pageref{a:tcut}}\\
+$C(t)$ & complexity of the evolution up to time $t$, up to a phase & \mbox{\Cref{sec:free}, p.~\pageref{a:C}}\\
+$\nu$ & number of nonzero energies & \mbox{\Cref{sec:free}, p.~\pageref{a:nu}}\\
+$\varepsilon(k)$, $k$ & band of a translation invariant chain and its momentum & \mbox{\Cref{sec:free}, p.~\pageref{a:band}}\\
+$r$ & number of Majorana operators in each test string & \mbox{\Cref{sec:cheap}, p.~\pageref{a:r}}\\
+$\bar r$ & the smaller of $r$ and $2n-r$, which sets the window & \mbox{\Cref{sec:cheap}, p.~\pageref{a:rbar}}\\
+$N_r(w)$ & number of test strings that anticommute with a string of length $w$ & \mbox{\Cref{sec:cheap}, p.~\pageref{a:Nr}}\\
+$\psi$, $\phi$ & unit vectors of the same parity & \mbox{\Cref{sec:states}, p.~\pageref{a:psi}}\\
+$\theta$ & angle between the two state vectors & \mbox{\Cref{sec:states}, p.~\pageref{a:angle}}\\
+$q_{\max}$ & largest cost of an even string & \mbox{\Cref{sec:states}, p.~\pageref{a:qmax}}\\
+$W$ & a unitary carrying one state to the other & \mbox{\Cref{sec:states}, p.~\pageref{a:W}}\\
+$D_j$, $K_S$ & dimension of the $j$th site, part of a velocity acting on exactly the sites of $S$ & \mbox{\Cref{sec:onesite}, p.~\pageref{a:Dj}}\\
+$h_j$, $\Omega_j$ & one-site Hamiltonian at the $j$th site and the width of its spectrum & \mbox{\Cref{sec:onesite}, p.~\pageref{a:hj}}\\
+$\varrho_j$ & a projection of normalised trace $1/M$ on the $j$th site, minus $1/M$ & \mbox{\Cref{sec:proofs}, p.~\pageref{a:vrho}}\\
+$\eta_j$, $\tau_j$, $\eta$, $p_S$ & a reflection on the $j$th site, its normalised trace, the product of the $\eta_j$, and the weight of the set $S$ in its expansion & \mbox{\Cref{sec:proofs}, p.~\pageref{a:eta}}\\
+$h_k$, $C^{(k)}_{ab}$, $\sigma_a$ & interaction of the $k$th pair of spins, its coupling matrix and the Pauli matrices & \mbox{\Cref{sec:pairs}, p.~\pageref{a:hk}}\\
+$s^{(k)}_1$, $s^{(k)}_2$, $s^{(k)}_3$ & singular values of the coupling matrix, in decreasing order & \mbox{\Cref{sec:pairs}, p.~\pageref{a:sing}}\\
+$J_k$ & Ising coupling of the $k$th pair & \mbox{\Cref{sec:pairs}, p.~\pageref{a:Jk}}\\
+$h_S$ & coefficient of the two-body string $P_S$ & \mbox{\Cref{sec:short}, p.~\pageref{a:hS}}\\
+$J$ & bound on the size of the couplings & \mbox{\Cref{sec:short}, p.~\pageref{a:J}}\\
+$\Delta$ & largest number of strings of $H$ at one site & \mbox{\Cref{sec:short}, p.~\pageref{a:Delta}}\\
+$\phi_k$, $Z_k$ & half of the angle of the $k$th mode, and the product $i\gamma_k'\gamma_k''$ & \mbox{\Cref{sec:proofs}, p.~\pageref{a:phik}}\\
+$L$ & commutator with $H$ & \mbox{\Cref{sec:proofs}, p.~\pageref{a:L}}\\
+$d_{\rm G}(U)$ & distance from the identity to $U$ over paths of Gaussian unitaries & \mbox{\Cref{sec:free}, p.~\pageref{a:D}}\\
+$d_{\rm P}(U)$ & the same over paths using strings of lengths $2$, $2n-2$ and $2n$ only & \mbox{\Cref{sec:free}, p.~\pageref{a:dP}}\\
+$P$ & parity operator, the Hermitian product of all Majorana operators & \mbox{\Cref{sec:proofs}, p.~\pageref{a:P}}\\
+\bottomrule
+\end{longtable}
+
+\end{document}
